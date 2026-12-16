@@ -10,11 +10,7 @@ Thank you for considering contributing to `m8s`! Here are some guidelines to hel
     git clone https://github.com/conradkleinespel/m8s.git
     cd m8s
     ```
-3. **Set Up Git Hooks**:
-    ```shell
-    git config --local core.hooksPath githooks/
-    ```
-4. **Run the Project Locally**:
+3. **Run the Project Locally**:
     ```shell
     cargo run
     ```
