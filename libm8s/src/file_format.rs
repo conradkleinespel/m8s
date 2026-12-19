@@ -1,4 +1,6 @@
-use indexmap::{indexmap, IndexMap};
+use indexmap::IndexMap;
+#[cfg(test)]
+use indexmap::indexmap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use std::collections::HashSet;
@@ -234,8 +236,8 @@ pub fn check_helm_remote_repositories(
     helm_repositories: &Option<Vec<HelmRepository>>,
 ) -> io::Result<()> {
     for (resource_key, ResourceWithDependencies { resource, .. }) in resources {
-        match resource {
-            Resource::HelmRemote { helm_remote } => match helm_remote.chart_name.split_once("/") {
+        if let Resource::HelmRemote { helm_remote } = resource {
+            match helm_remote.chart_name.split_once("/") {
                 None => {
                     return Err(create_invalid_helm_chart_name_error(
                         resource_key,
@@ -250,10 +252,10 @@ pub fn check_helm_remote_repositories(
                         ))
                     }
                     Some(helm_repositories) => {
-                        if let None = helm_repositories
+                        if helm_repositories
                             .iter()
-                            .filter(|r| r.name == repository_name)
-                            .next()
+                            .find(|r| r.name == repository_name)
+                            .is_none()
                         {
                             return Err(create_helm_repository_not_exists_error(
                                 resource_key,
@@ -263,8 +265,7 @@ pub fn check_helm_remote_repositories(
                         }
                     }
                 },
-            },
-            _ => {}
+            }
         }
     }
     Ok(())
@@ -293,7 +294,7 @@ fn create_helm_no_repositories_error(resource_key: &String, repository_name: &st
 fn create_helm_repository_not_exists_error(
     resource_key: &String,
     repository_name: &str,
-    helm_repositories: &Vec<HelmRepository>,
+    helm_repositories: &[HelmRepository],
 ) -> Error {
     io::Error::new(
         io::ErrorKind::InvalidData,
@@ -315,7 +316,7 @@ pub fn check_files_exist(resources: &IndexMap<String, ResourceWithDependencies>)
         match resource {
             Resource::Shell { .. } => {}
             Resource::Manifest { manifest, .. } => {
-                if fs::exists(manifest.path.as_str())? == false {
+                if !fs::exists(manifest.path.as_str())? {
                     return Err(create_file_not_exists_error(
                         resource_key.as_str(),
                         manifest.path.as_str(),
@@ -324,7 +325,7 @@ pub fn check_files_exist(resources: &IndexMap<String, ResourceWithDependencies>)
             }
             Resource::HelmRemote { helm_remote } => {
                 for value in helm_remote.values.clone().unwrap_or(Vec::new()) {
-                    if fs::exists(value.as_str())? == false {
+                    if !fs::exists(value.as_str())? {
                         return Err(create_file_not_exists_error(
                             resource_key.as_str(),
                             value.as_str(),
@@ -334,7 +335,7 @@ pub fn check_files_exist(resources: &IndexMap<String, ResourceWithDependencies>)
             }
             Resource::HelmLocal { helm_local } => {
                 for value in helm_local.values.clone().unwrap_or(Vec::new()) {
-                    if fs::exists(value.as_str())? == false {
+                    if !fs::exists(value.as_str())? {
                         return Err(create_file_not_exists_error(
                             resource_key.as_str(),
                             value.as_str(),
@@ -342,7 +343,7 @@ pub fn check_files_exist(resources: &IndexMap<String, ResourceWithDependencies>)
                     }
                 }
 
-                if fs::exists(helm_local.chart_path.as_str())? == false {
+                if !fs::exists(helm_local.chart_path.as_str())? {
                     return Err(create_directory_not_exists_error(
                         resource_key.as_str(),
                         helm_local.chart_path.as_str(),
@@ -372,7 +373,7 @@ pub fn check_invalid_resource_keys(
 
     depends_on_resource_keys_invalid.sort();
 
-    if depends_on_resource_keys_invalid.len() > 0 {
+    if !depends_on_resource_keys_invalid.is_empty() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             format!(
@@ -390,8 +391,7 @@ fn get_invalid_resource_keys_for_group(
     let resource_keys: Vec<String> = resources.keys().map(|k| k.to_string()).collect();
     let depends_on_resource_keys: Vec<String> = resources
         .iter()
-        .map(|(_, resource)| resource.depends_on.clone().unwrap_or(Vec::new()).clone())
-        .flatten()
+        .flat_map(|(_, resource)| resource.depends_on.clone().unwrap_or(Vec::new()).clone())
         .collect();
 
     let mut depends_on_resource_keys_invalid = depends_on_resource_keys
@@ -401,11 +401,8 @@ fn get_invalid_resource_keys_for_group(
         .collect::<Vec<String>>();
 
     for (_, resource) in resources {
-        match &resource.resource {
-            Resource::Group { group } => {
-                depends_on_resource_keys_invalid.extend(get_invalid_resource_keys_for_group(group))
-            }
-            _ => {}
+        if let Resource::Group { group } = &resource.resource {
+            depends_on_resource_keys_invalid.extend(get_invalid_resource_keys_for_group(group))
         }
     }
 

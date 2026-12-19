@@ -18,7 +18,7 @@ impl CommandRunner for CommandUp {
     fn run(&self) -> io::Result<()> {
         if (self.dependencies.dependencies || self.dependencies.no_dependencies)
             && self.resources.get_value()
-            && self.resources_args.len() == 0
+            && self.resources_args.is_empty()
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -26,7 +26,7 @@ impl CommandRunner for CommandUp {
                     .to_string(),
             ));
         }
-        if self.resources.no_resources && self.resources_args.len() > 0 {
+        if self.resources.no_resources && !self.resources_args.is_empty() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 format!(
@@ -39,7 +39,7 @@ impl CommandRunner for CommandUp {
         let deployment_file_path = self.file.clone().unwrap_or("m8s.yaml".to_string());
         let config = libm8s::parse_deployment_file(
             NativeFileReader {},
-            &Path::new(deployment_file_path.as_str()),
+            Path::new(deployment_file_path.as_str()),
         )?;
 
         libm8s::file_format::check_resource_keys_format(&config.resources)?;
@@ -73,7 +73,7 @@ impl CommandRunner for CommandUp {
         }
 
         if self.resources.get_value() {
-            let resource_args = if self.resources_args.len() > 0 {
+            let resource_args = if !self.resources_args.is_empty() {
                 self.resources_args.clone()
             } else {
                 config.resources.keys().map(|k| k.to_string()).collect()

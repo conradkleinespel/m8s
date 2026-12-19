@@ -23,7 +23,7 @@ pub(crate) fn run_command_with_piped_stdio(
         .stderr(Stdio::piped());
 
     if let Some(c) = kubeconfig {
-        command.env("KUBECONFIG", c.to_string());
+        command.env("KUBECONFIG", &c);
     }
 
     let mut child = command.spawn().expect("Failed to execute command");
@@ -65,8 +65,7 @@ pub(crate) fn run_command_with_piped_stdio(
     stderr_handle.join().expect("Failed to join stderr thread");
 
     if !child.wait()?.success() {
-        return Err(io::Error::new(
-            io::ErrorKind::Other,
+        return Err(io::Error::other(
             output_stderr.lock().unwrap().to_string(),
         ));
     }

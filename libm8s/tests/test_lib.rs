@@ -17,7 +17,7 @@ impl FileReader for MockFileReader {
 #[test]
 fn test_parse_deployment_file_with_reader_returns_config() {
     let config =
-        parse_deployment_file(MockFileReader {}, &Path::new("/my/m8s/dir/m8s.yaml")).unwrap();
+        parse_deployment_file(MockFileReader {}, Path::new("/my/m8s/dir/m8s.yaml")).unwrap();
 
     match &config.resources.get("foobarManifest").unwrap().resource {
         Manifest { manifest } => {
@@ -30,7 +30,7 @@ fn test_parse_deployment_file_with_reader_returns_config() {
         HelmLocal { helm_local } => {
             assert_eq!(
                 "/my/m8s/dir/values-local.yaml",
-                helm_local.values.as_ref().unwrap().get(0).unwrap().as_str()
+                helm_local.values.as_ref().unwrap().first().unwrap().as_str()
             );
         }
         _ => panic!("Expected Ressource::HelmLocal"),
@@ -44,7 +44,7 @@ fn test_parse_deployment_file_with_reader_returns_config() {
                     .values
                     .as_ref()
                     .unwrap()
-                    .get(0)
+                    .first()
                     .unwrap()
                     .as_str()
             );

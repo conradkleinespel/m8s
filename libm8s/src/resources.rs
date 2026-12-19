@@ -1,7 +1,9 @@
 use crate::file_format::{
     HelmLocal, HelmRemote, Manifest, Resource, ResourceWithDependencies, Shell,
 };
-use indexmap::{indexmap, IndexMap};
+use indexmap::IndexMap;
+#[cfg(test)]
+use indexmap::indexmap;
 use log::{debug, info};
 use serde::Deserialize;
 use std::io;
@@ -55,8 +57,8 @@ pub fn run_resources(
                 // In addition, in that specific case, we'll run all the resources in the group.
                 let resource_args_for_group =
                     get_resources_args_part_1(&resources_args, resource_key.clone());
-                let dependencies = dependencies || resource_args_for_group.len() == 0;
-                let actual_resource_args_for_group = if resource_args_for_group.len() > 0 {
+                let dependencies = dependencies || resource_args_for_group.is_empty();
+                let actual_resource_args_for_group = if !resource_args_for_group.is_empty() {
                     resource_args_for_group
                 } else {
                     group.keys().map(|s| s.to_string()).collect()
@@ -101,17 +103,15 @@ fn test_get_group_namespace_returns_resource_key_if_empty_parent() {
     );
 }
 
-fn get_resources_args_part_0(resources_args: &Vec<String>) -> Vec<String> {
+fn get_resources_args_part_0(resources_args: &[String]) -> Vec<String> {
     resources_args
-        .clone()
         .iter()
         .map(|ua| {
-            return ua
-                .splitn(2, ":")
+            ua.splitn(2, ":")
                 .collect::<Vec<&str>>()
-                .get(0)
+                .first()
                 .unwrap()
-                .to_string();
+                .to_string()
         })
         .collect()
 }
@@ -120,11 +120,11 @@ fn get_resources_args_part_0(resources_args: &Vec<String>) -> Vec<String> {
 fn test_get_resources_args_part_0_returns_part_before_colon() {
     assert_eq!(
         vec!["a".to_string(), "b".to_string()],
-        get_resources_args_part_0(&vec!["a".to_string(), "b:c".to_string()])
+        get_resources_args_part_0(&["a".to_string(), "b:c".to_string()])
     );
 }
 
-fn get_resources_args_part_1(resources_args: &Vec<String>, resource_key: String) -> Vec<String> {
+fn get_resources_args_part_1(resources_args: &[String], resource_key: String) -> Vec<String> {
     let resource_key_group_prefix = format!("{}:", resource_key);
     resources_args
         .iter()
@@ -144,14 +144,14 @@ fn test_get_resources_args_part_1_returns_part_after_colon_or_nothing() {
     assert_eq!(
         vec!["c".to_string()],
         get_resources_args_part_1(
-            &vec!["a".to_string(), "b:c".to_string(), "d:e".to_string()],
+            &["a".to_string(), "b:c".to_string(), "d:e".to_string()],
             "b".to_string()
         )
     );
     assert_eq!(
         Vec::<String>::new(),
         get_resources_args_part_1(
-            &vec!["a".to_string(), "b:c".to_string(), "d:e".to_string()],
+            &["a".to_string(), "b:c".to_string(), "d:e".to_string()],
             "a".to_string()
         )
     );
@@ -171,7 +171,7 @@ fn reorder_resources_from_dependencies(
                 .iter()
                 .filter(|item| !output.keys().collect::<Vec<&String>>().contains(item))
                 .collect::<Vec<&String>>();
-            if missing_dependencies.len() > 0 {
+            if !missing_dependencies.is_empty() {
                 debug!(
                     "Skipping resource \"{}\", waiting for dependencies: {:?}",
                     resource_key, missing_dependencies
@@ -350,8 +350,7 @@ fn has_pending_resources(
 ) -> bool {
     let next_resource_not_yet_ran = resources
         .iter()
-        .filter(|(resource_key, _)| !resource_keys_done.contains(resource_key))
-        .next();
+        .find(|(resource_key, _)| !resource_keys_done.contains(resource_key));
     next_resource_not_yet_ran.is_some()
 }
 
@@ -376,7 +375,7 @@ fn helm_release_exists(
         .arg("yaml");
 
     if let Some(c) = kubeconfig {
-        command.env("KUBECONFIG", c.to_string());
+        command.env("KUBECONFIG", &c);
     }
 
     if dry_run {
@@ -427,7 +426,7 @@ fn run_resource_helm_local(
     args.push("--namespace".to_string());
     args.push(helm_local.namespace.to_string());
 
-    for values_file in helm_local.values.clone().unwrap_or(Vec::new()).as_slice() {
+    for values_file in helm_local.values.clone().unwrap_or_default().as_slice() {
         args.push("-f".to_string());
         args.push(values_file.clone());
     }
@@ -472,7 +471,7 @@ fn run_resource_helm_remote(
     args.push("--namespace".to_string());
     args.push(helm_remote.namespace.to_string());
 
-    for values_file in helm_remote.values.clone().unwrap_or(Vec::new()).as_slice() {
+    for values_file in helm_remote.values.clone().unwrap_or_default().as_slice() {
         args.push("-f".to_string());
         args.push(values_file.clone());
     }
