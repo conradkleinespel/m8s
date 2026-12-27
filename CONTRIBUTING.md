@@ -1,35 +1,19 @@
-# Contributing to m8s
+# Contributing
 
-Thank you for considering contributing to `m8s`! Here are some guidelines to help you get started.
+You are welcome to contribute to this project, following a couple of guidelines. The main principle is that we want to respect each other's time.
 
-## Setting Up the Development Environment
+## Bug reports
 
-1. **Install Rust**: Follow the instructions on [rust-lang.org](https://www.rust-lang.org/).
-2. **Clone the Repository**:
-    ```shell
-    git clone https://github.com/conradkleinespel/m8s.git
-    cd m8s
-    ```
-3. **Run the Project Locally**:
-    ```shell
-    cargo run
-    ```
+Bug reports should include instructions for how to reproduce step-by-step, include useful information such as operating system, version of Rust and Cargo used to compile, screenshots, log output, etc. Bug reports that do not give sufficient information to understand and reproduce the bug will be closed.
 
-## Coding Standards
+If you have the necessary skills, you should always attempt to fix the bug yourself. Whenever possible, you should add a unit or integration test so that we do not accidentally reintroduce the bug later.
 
-- Follow the Rust coding conventions.
-- Ensure your code is formatted by running `cargo fmt`.
-- Run `cargo clippy` to catch common mistakes and improve your code.
+## Artificial intelligence
 
-## Submitting Pull Requests
+Read through `AI_POLICY.md` and make sure you adhere to these guidelines before sending AI-generated or AI-assisted contributions.
 
-1. Fork the repository and create your branch from `main`.
-2. If you've added code for new features or bug fixes, add corresponding tests.
-3. Ensure the test suite passes by running `cargo test`.
-4. Submit a pull request with a clear description of your changes.
+## New features
 
-## Reporting Issues
+Before working on a new feature, open an issue to discuss your plans. We will tell you if we think it falls into the scope of this project, so you only spend time implementing changes we are willing to review and merge.
 
-If you find a bug or have a feature request, please open an issue on GitHub.
-
-Thank you for your contributions!
+New features should include unit tests and integration tests if applicable, so that future development does not break your code.

@@ -56,6 +56,27 @@ Then, call `m8s up` and `m8s` will run `kubectl`, `helm`, and other tools as nee
 
 Read the [full documentation](./docs/README.md). Or import the [JSON schema](./schema.json) into your IDE for autocomplete and validation.
 
+## Development
+
+### Setting up the development environment
+
+1. **Install Rust**: Follow the instructions on [rust-lang.org](https://www.rust-lang.org/).
+2. **Clone the Repository**:
+    ```shell
+    git clone https://github.com/conradkleinespel/m8s.git
+    cd m8s
+    ```
+3. **Run the Project Locally**:
+    ```shell
+    cargo run
+    ```
+
+### Coding standards
+
+- Follow the Rust coding conventions.
+- Ensure your code is formatted by running `cargo fmt`.
+- Run `cargo clippy` to catch common mistakes and improve your code.
+
 ## License
 
 The source code is released under the Apache 2.0 license.
