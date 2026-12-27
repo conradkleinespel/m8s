@@ -12,6 +12,7 @@ name: Rust
 
 jobs:
   build:
+    name: Build m8s
     runs-on: ubuntu-latest
 
     steps:
