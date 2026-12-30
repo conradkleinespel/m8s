@@ -1,6 +1,7 @@
 # Remote Helm chart
 
-`m8s` can deploy Helm charts hosted on a remote repository, defined in the `helm.repositories` section.
+`m8s` can deploy Helm charts hosted on a remote repository, defined in the
+`helm.repositories` section.
 
 ```yaml
 helm:

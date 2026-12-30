@@ -1,6 +1,7 @@
 # Resource group
 
-`m8s` allows grouping resources into groups. This is particularly handy when you need to define dependencies on complex resources.
+`m8s` allows grouping resources into groups. This is particularly handy when you
+need to define dependencies on complex resources.
 
 ```yaml
 resources:
@@ -15,10 +16,8 @@ resources:
   # Concrete example
   webApplicationBase:
     group:
-      certManager:
-        ...
-      ingressNginx:
-        ...
+      certManager: ...
+      ingressNginx: ...
 
   myCustomWebApplication:
     manifest:

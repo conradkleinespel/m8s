@@ -1,6 +1,7 @@
 # Shell script
 
-`m8s` can run shell scripts, which can be useful when creating resources which cannot safely be checked into Git, such as secrets.
+`m8s` can run shell scripts, which can be useful when creating resources which
+cannot safely be checked into Git, such as secrets.
 
 The shell script is passed to `bash -c "..."`.
 
@@ -10,7 +11,7 @@ resources:
   <resource_name>:
     shell:
       input: <shell_script_as_string>
-      
+
   # Concrete example
   myCustomSecret:
     shell:

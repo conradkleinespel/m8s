@@ -1,6 +1,8 @@
 # Documentation
 
-The `m8s.yaml` file is the configuration file for `m8s`. It defines the Helm chart, Kubernetes manifests and other resources to be deployed. It has two main parts:
+The `m8s.yaml` file is the configuration file for `m8s`. It defines the Helm
+chart, Kubernetes manifests and other resources to be deployed. It has two main
+parts:
 
 - Helm configuration;
 - resources to be deployed to Kubernetes.
@@ -27,7 +29,8 @@ helm:
 
 ## Resources
 
-You can define resources to be deployed in your Kubernetes cluster in the `resources` section of `m8s.yaml`:
+You can define resources to be deployed in your Kubernetes cluster in the
+`resources` section of `m8s.yaml`:
 
 ```yaml
 resources:
@@ -38,7 +41,8 @@ resources:
       <resource_option_c>: <value>
 ```
 
-There are various resource types. You can ask `m8s` to deploy resources using a variety of sources:
+There are various resource types. You can ask `m8s` to deploy resources using a
+variety of sources:
 
 - [Kubernetes manifests](./resources/manifest.md);
 - [shell scripts](./resources/shell.md);
